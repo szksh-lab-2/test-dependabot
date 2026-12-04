@@ -1,0 +1,34 @@
+---
+name: dependabot-comment
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number
+        required: true
+        type: number
+      action:
+        description: Dependabot command
+        required: true
+        type: choice
+        options:
+          - rebase
+          - recreate
+          - merge
+          - squash and merge
+          - cancel merge
+          - close
+          - reopen
+permissions: {}
+jobs:
+  comment:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pull-requests: write
+    steps:
+      - run: gh pr comment -R "$GITHUB_REPOSITORY" "$PR_NUMBER" --body "@dependabot $ACTION"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          ACTION: ${{ inputs.action }}
